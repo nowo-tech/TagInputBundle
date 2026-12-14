@@ -36,6 +36,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+### Documentation
+
+- REQ-RUNTIME-004: new "Runtime settings" section in docs/CONFIGURATION.md. None of the settings is DB-capable (they
+  are `TagType` option defaults; the input rules `max_tags`, `pattern`, `whitelist` and `duplicates` are fail-closed
+  security controls, the rest is model mapping, presentation or theme wiring), so the bundle has no settings port and
+  no `runtime_settings` option. No code change.
+
 ## [1.6.2] - 2026-12-13
 
 ### Changed
