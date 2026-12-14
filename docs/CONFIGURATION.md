@@ -4,6 +4,7 @@
 - [form_theme](#form_theme)
 - [Translations](#translations)
 - [Twig overrides](#twig-overrides)
+- [Runtime settings (REQ-RUNTIME-004)](#runtime-settings-req-runtime-004)
 
 ```yaml
 # config/packages/nowo_tag_input.yaml
@@ -23,6 +24,7 @@ nowo_tag_input:
 - [Translations](#translations)
   - [How to override (application)](#how-to-override-application)
 - [Twig overrides](#twig-overrides)
+- [Runtime settings (REQ-RUNTIME-004)](#runtime-settings-req-runtime-004)
 
 ## Options
 
@@ -82,3 +84,26 @@ tag:
 ## Twig overrides
 
 **REQ-TWIG-001.** Namespace: **`NowoTagInputBundle`**. Full procedure, freeze rule, and the overridable `<subpath>` table: [USAGE.md — Overriding templates](USAGE.md#overriding-templates-req-twig-001). Theme selection follows `form_theme` — [form_theme](#form_theme).
+
+## Runtime settings (REQ-RUNTIME-004)
+
+**None DB-capable; every setting is env-only, so the bundle has no settings port, no Instance Settings section and no
+`runtime_settings` option.** This is the documentation-only path of REQ-RUNTIME-004 (rule 6).
+
+Every key below is a default of the `TagType` form options, and every field can override it with the option of the
+same name. None is a value a host would put in `.env` (no endpoint, credential, retention, timeout or sender). The
+server-side input rules (`pattern`, `whitelist`, `duplicates`, `max_tags`) bound what a submission may contain and fail
+closed, so they are treated as **security controls** and never come from the database. The bundle has no database and
+must work without one.
+
+| Key | Type | Default | Secret | Env-only | Why env-only |
+| --- | --- | --- | --- | --- | --- |
+| `max_tags` | int (≥ 1) | `50` | no | yes | **security control**: upper bound of the tags accepted on submit (fail-closed); per-field `max_tags` option |
+| `pattern` | string\|null | `null` | no | yes | **security control**: server-side tag pattern, compiled and validated when the container is built |
+| `whitelist` | list | `[]` | no | yes | **security control**: allowed tag values, enforced on submit |
+| `duplicates` | bool | `false` | no | yes | input rule enforced on submit (per-field option) |
+| `value_format`, `trim` | enum / bool | `array` / `true` | no | yes | model mapping of the field (data shape stored by the host) |
+| `dropdown_enabled`, `placeholder` | bool / string | `true` / `tag.placeholder` | no | yes | presentation defaults (per-field options) |
+| `form_theme` | enum | `form_div_layout.html.twig` | no | yes | compile-time wiring: selects the Twig form theme prepended to `twig.form_themes` |
+
+The bundle owns no secret, stores nothing and makes no outbound request.
