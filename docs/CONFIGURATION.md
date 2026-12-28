@@ -39,7 +39,7 @@ nowo_tag_input:
 | `max_tags` | `50` | Maximum number of tags accepted on submit (fail-closed: the submission fails as soon as the limit is exceeded) |
 | `dropdown_enabled` | `true` | Enable Tagify dropdown for whitelist |
 | `placeholder` | `tag.placeholder` | Default placeholder: a translation key or literal text, translated with the field `translation_domain` (default `NowoTagInputBundle`) before it reaches the `placeholder` and `data-nowo-tag-input-placeholder-value` attributes. `''` disables it. Without a translator service the bundled key renders no placeholder |
-| `input_aria_label` | `null` | Accessible name of the visible Tagify input: a string (key or text, translated with the field `translation_domain`) is passed to Tagify; `null` links the field label with `aria-labelledby` (fallbacks: native `aria-label`, then `tag.input_aria_label`); `false` keeps Tagify's default "Tags input field" |
+| `input_aria_label` | `null` | Accessible name of the visible Tagify input: a string (key or text, translated with the field `translation_domain`) becomes its `aria-label` attribute; `null` links the field label with `aria-labelledby` (fallbacks: native `aria-label`, then `tag.input_aria_label`); `false` keeps Tagify's default "Tags input field". With `null` the label gets the id `<field id>_label` unless `label_attr.id` is set: a sibling field named `<name>_label` would render the same id, so set `label_attr.id` on one of them in that case |
 | `form_theme` | `form_div_layout.html.twig` | Twig form theme base layout |
 
 ## form_theme
@@ -106,6 +106,7 @@ must work without one.
 | `duplicates` | bool | `false` | no | yes | input rule enforced on submit (per-field option) |
 | `value_format`, `trim` | enum / bool | `array` / `true` | no | yes | model mapping of the field (data shape stored by the host) |
 | `dropdown_enabled`, `placeholder` | bool / string | `true` / `tag.placeholder` | no | yes | presentation defaults (per-field options) |
+| `input_aria_label` | string\|false\|null | `null` | no | yes | accessibility/presentation default (per-field option): accessible name of the visible Tagify input |
 | `form_theme` | enum | `form_div_layout.html.twig` | no | yes | compile-time wiring: selects the Twig form theme prepended to `twig.form_themes` |
 
 The bundle owns no secret, stores nothing and makes no outbound request.

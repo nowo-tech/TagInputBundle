@@ -125,6 +125,8 @@ The widget is `<nowo-tag-input>` (light DOM: native input wrapped by Tagify). Le
   (`aria-labelledby`; `label_attr.id` defaults to `<id>_label`; clicking the label focuses the input), falling back to
   the native input's `aria-label` and then to the translation `tag.input_aria_label`. A string is translated with the
   field `translation_domain` and set as the input's `aria-label`; `false` keeps Tagify's default. Defaults to `nowo_tag_input.input_aria_label`
+  The generated `<id>_label` can clash with a sibling field named `<name>_label` (same rendered id): set `label_attr.id`
+  on the tag field in that case.
 - `container_class`, `input_class`: CSS classes
 
 ## Using it from a DDD / hexagonal application
