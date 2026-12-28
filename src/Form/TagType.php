@@ -110,14 +110,15 @@ final class TagType extends AbstractType
     }
 
     /**
-     * Accessible name of the visible Tagify input: a string option is passed to Tagify; null links the field label
-     * (`aria-labelledby`, set by the frontend) with a bundled fallback; false keeps Tagify's default.
+     * Accessible name of the visible Tagify input: a string option becomes its `aria-label` (set by the frontend as an
+     * attribute, never through Tagify's template); null links the field label (`aria-labelledby`, set by the frontend)
+     * with a bundled fallback; false keeps Tagify's default.
      *
      * @param array<string, mixed> $options
      */
     private function buildAccessibleName(FormView $view, array $options): void
     {
-        $ariaLabel = $options['input_aria_label'];
+        $ariaLabel = $options['input_aria_label'] ?? null;
         if ($ariaLabel === false) {
             return;
         }
@@ -129,11 +130,19 @@ final class TagType extends AbstractType
             return;
         }
 
-        $labelAttr       = $view->vars['label_attr'] ?? [];
-        $labelAttr['id'] = is_string($labelAttr['id'] ?? null) && $labelAttr['id'] !== '' ? $labelAttr['id'] : $view->vars['id'] . '_label';
+        $labelAttr = is_array($view->vars['label_attr'] ?? null) ? $view->vars['label_attr'] : [];
+        $labelId   = is_string($labelAttr['id'] ?? null) && $labelAttr['id'] !== '' ? $labelAttr['id'] : null;
+        $fieldId   = $view->vars['id'] ?? null;
+        if ($labelId === null && is_string($fieldId) && $fieldId !== '') {
+            $labelId = $fieldId . '_label';
+        }
 
-        $view->vars['label_attr']                                           = $labelAttr;
-        $view->vars['attr']['data-nowo-tag-input-labelledby-value']         = $labelAttr['id'];
+        if ($labelId !== null) {
+            $labelAttr['id']                                            = $labelId;
+            $view->vars['label_attr']                                   = $labelAttr;
+            $view->vars['attr']['data-nowo-tag-input-labelledby-value'] = $labelId;
+        }
+
         $view->vars['attr']['data-nowo-tag-input-default-aria-label-value'] = $this->translator instanceof TranslatorInterface
             ? $this->translator->trans(self::DEFAULT_INPUT_ARIA_LABEL_KEY, [], self::BUNDLE_DOMAIN)
             : 'Tags';

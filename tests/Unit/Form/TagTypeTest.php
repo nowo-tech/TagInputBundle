@@ -138,6 +138,10 @@ final class TagTypeTest extends TestCase
         $type->buildView($view, $form, $options);
 
         self::assertSame('["alpha","beta"]', $view->vars['value']);
+        // Neither input_aria_label nor a view id: no label link, only the bundled fallback name.
+        self::assertArrayNotHasKey('data-nowo-tag-input-labelledby-value', $view->vars['attr']);
+        self::assertArrayNotHasKey('label_attr', $view->vars);
+        self::assertSame('Tags', $view->vars['attr']['data-nowo-tag-input-default-aria-label-value']);
     }
 
     public function testValueFormatStringOptionFromString(): void
