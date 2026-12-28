@@ -246,6 +246,13 @@ When a future release introduces BC breaks, this file will include:
 
 ## Unreleased
 
+The visible Tagify input is now named by the field label (`aria-labelledby`) instead of Tagify's English default
+"Tags input field". The label gets `id="<field id>_label"` unless `label_attr.id` is set. To keep the previous behaviour
+globally set `nowo_tag_input.input_aria_label: false` (or per field `'input_aria_label' => false`); pass a string to set
+an explicit translated name. Rebuild/republish the assets (`assets:install`) so `tag-input.js` is updated. Custom form
+themes that render the label themselves must keep `label_attr` on the `<label>`. A host script that sets
+`aria-labelledby` on `.tagify__input` itself (e.g. Beacon's `tag_input_label.ts`) can be removed.
+
 ## To 1.6.2
 
 From **1.6.1**:

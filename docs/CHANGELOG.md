@@ -36,6 +36,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+### Added
+
+- `TagType` option `input_aria_label` (`string|false|null`, default `null`) and the bundle default `nowo_tag_input.input_aria_label`
+  give the visible Tagify input an accessible name. A string is translated in the field domain and passed to Tagify
+  (`a11y.inputAriaLabel`, `data-nowo-tag-input-aria-label-value`). `null` links the field label with `aria-labelledby`
+  (`label_attr.id` defaults to `<id>_label`, `data-nowo-tag-input-labelledby-value`), falling back to the native input's
+  `aria-label`, then to the new translation `tag.input_aria_label` (en, es, de, fr, it, nl, pt). `false` keeps Tagify's default.
+- A click on the field `<label>` focuses the visible Tagify input (`for` cannot target a contenteditable element).
+
+### Changed
+
+- The default accessible name of the Tagify input is now the field label instead of Tagify's English "Tags input field"
+  (accessibility fix). Markup only gains an `id` on the label and data attributes. Opt out with `input_aria_label: false`.
+
 ### Documentation
 
 - REQ-RUNTIME-004: new "Runtime settings" section in docs/CONFIGURATION.md. None of the settings is DB-capable (they

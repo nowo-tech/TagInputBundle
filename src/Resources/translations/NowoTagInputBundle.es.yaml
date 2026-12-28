@@ -1,2 +1,3 @@
 tag:
   placeholder: Añade etiquetas y pulsa Enter
+  input_aria_label: Etiquetas

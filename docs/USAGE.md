@@ -121,6 +121,10 @@ The widget is `<nowo-tag-input>` (light DOM: native input wrapped by Tagify). Le
 - `duplicates`: allow duplicate tags
 - `dropdown_enabled`: Tagify dropdown for whitelist suggestions
 - `placeholder`: input placeholder (translation key or text, translated with the field `translation_domain`; defaults to `nowo_tag_input.placeholder`, i.e. `tag.placeholder`)
+- `input_aria_label`: accessible name of the visible Tagify input. `null` (default) names it by the field label
+  (`aria-labelledby`; `label_attr.id` defaults to `<id>_label`; clicking the label focuses the input), falling back to
+  the native input's `aria-label` and then to the translation `tag.input_aria_label`. A string is translated with the
+  field `translation_domain` and set as the input's `aria-label`; `false` keeps Tagify's default. Defaults to `nowo_tag_input.input_aria_label`
 - `container_class`, `input_class`: CSS classes
 
 ## Using it from a DDD / hexagonal application

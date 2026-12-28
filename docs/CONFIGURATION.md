@@ -14,6 +14,7 @@ nowo_tag_input:
   duplicates: false
   dropdown_enabled: true
   placeholder: 'tag.placeholder'
+  input_aria_label: null
   form_theme: 'bootstrap_5_layout.html.twig'
 ```
 
@@ -38,6 +39,7 @@ nowo_tag_input:
 | `max_tags` | `50` | Maximum number of tags accepted on submit (fail-closed: the submission fails as soon as the limit is exceeded) |
 | `dropdown_enabled` | `true` | Enable Tagify dropdown for whitelist |
 | `placeholder` | `tag.placeholder` | Default placeholder: a translation key or literal text, translated with the field `translation_domain` (default `NowoTagInputBundle`) before it reaches the `placeholder` and `data-nowo-tag-input-placeholder-value` attributes. `''` disables it. Without a translator service the bundled key renders no placeholder |
+| `input_aria_label` | `null` | Accessible name of the visible Tagify input: a string (key or text, translated with the field `translation_domain`) is passed to Tagify; `null` links the field label with `aria-labelledby` (fallbacks: native `aria-label`, then `tag.input_aria_label`); `false` keeps Tagify's default "Tags input field" |
 | `form_theme` | `form_div_layout.html.twig` | Twig form theme base layout |
 
 ## form_theme

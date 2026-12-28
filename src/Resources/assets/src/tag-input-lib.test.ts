@@ -125,4 +125,95 @@ describe('tag-input-lib', () => {
     const { stopObserving } = await import('./tag-input-lib');
     expect(() => stopObserving()).not.toThrow();
   });
+
+  describe('accessible name', () => {
+    function mount(html: string): HTMLInputElement {
+      document.body.innerHTML = html;
+      return document.querySelector('input[data-controller*="nowo-tag-input"]') as HTMLInputElement;
+    }
+
+    it('passes an explicit aria label to Tagify', async () => {
+      const { buildSettings, initTagInput } = await import('./tag-input-lib');
+      const input = mount('<input id="f" data-controller="nowo-tag-input" data-nowo-tag-input-aria-label-value="Skills" />');
+
+      expect(buildSettings(input).a11y).toEqual({ inputAriaLabel: 'Skills' });
+      initTagInput(input);
+
+      const visible = document.querySelector('.tagify__input') as HTMLElement;
+      expect(visible.getAttribute('aria-label')).toBe('Skills');
+      expect(visible.hasAttribute('aria-labelledby')).toBe(false);
+    });
+
+    it('keeps the Tagify default when no attribute is present (false)', async () => {
+      const { buildSettings, initTagInput } = await import('./tag-input-lib');
+      const input = mount('<label for="f">Label</label><input id="f" data-controller="nowo-tag-input" />');
+
+      expect(buildSettings(input).a11y).toBeUndefined();
+      initTagInput(input);
+
+      const visible = document.querySelector('.tagify__input') as HTMLElement;
+      expect(visible.getAttribute('aria-label')).toBe('Tags input field');
+      expect(visible.hasAttribute('aria-labelledby')).toBe(false);
+    });
+
+    it('names the visible input by the label id and focuses it on label click', async () => {
+      const { initTagInput } = await import('./tag-input-lib');
+      const input = mount(
+        '<label id="f_label" for="f">Skills</label><input id="f" data-controller="nowo-tag-input" data-nowo-tag-input-labelledby-value="f_label" data-nowo-tag-input-default-aria-label-value="Tags" />',
+      );
+      initTagInput(input);
+
+      const visible = document.querySelector('.tagify__input') as HTMLElement;
+      expect(visible.getAttribute('aria-labelledby')).toBe('f_label');
+      expect(document.getElementById(visible.getAttribute('aria-labelledby') as string)?.textContent).toBe('Skills');
+
+      const focus = vi.spyOn(visible, 'focus');
+      (document.getElementById('f_label') as HTMLElement).click();
+      expect(focus).toHaveBeenCalled();
+    });
+
+    it('finds label[for] and gives it an id when the label has none', async () => {
+      const { initTagInput } = await import('./tag-input-lib');
+      const input = mount(
+        '<label for="f">Skills</label><label for="other">Other</label><input id="f" data-controller="nowo-tag-input" data-nowo-tag-input-labelledby-value="missing" />',
+      );
+      initTagInput(input);
+
+      const visible = document.querySelector('.tagify__input') as HTMLElement;
+      expect(visible.getAttribute('aria-labelledby')).toBe('f_label');
+      expect(document.querySelector('label[for="f"]')?.id).toBe('f_label');
+    });
+
+    it('copies the native aria-label when there is no label', async () => {
+      const { initTagInput } = await import('./tag-input-lib');
+      const input = mount(
+        '<input id="f" aria-label="Drawer tags" data-controller="nowo-tag-input" data-nowo-tag-input-labelledby-value="f_label" data-nowo-tag-input-default-aria-label-value="Tags" />',
+      );
+      initTagInput(input);
+
+      const visible = document.querySelector('.tagify__input') as HTMLElement;
+      expect(visible.getAttribute('aria-label')).toBe('Drawer tags');
+      expect(visible.hasAttribute('aria-labelledby')).toBe(false);
+    });
+
+    it('uses the bundled translated text without label or aria-label', async () => {
+      const { initTagInput } = await import('./tag-input-lib');
+      const input = mount(
+        '<input id="f" data-controller="nowo-tag-input" data-nowo-tag-input-labelledby-value="f_label" data-nowo-tag-input-default-aria-label-value="Etiquetas" />',
+      );
+      initTagInput(input);
+
+      expect((document.querySelector('.tagify__input') as HTMLElement).getAttribute('aria-label')).toBe('Etiquetas');
+    });
+
+    it('keeps the Tagify default when nothing names the field and the id is empty', async () => {
+      const { initTagInput } = await import('./tag-input-lib');
+      const input = mount(
+        '<input data-controller="nowo-tag-input" data-nowo-tag-input-labelledby-value="" data-nowo-tag-input-default-aria-label-value="" />',
+      );
+      initTagInput(input);
+
+      expect((document.querySelector('.tagify__input') as HTMLElement).getAttribute('aria-label')).toBe('Tags input field');
+    });
+  });
 });

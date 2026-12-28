@@ -1,2 +1,3 @@
 tag:
   placeholder: Voeg tags toe en druk op Enter
+  input_aria_label: Tags
