@@ -29,6 +29,9 @@ export type TagifySettings = {
   placeholder?: string;
 };
 
+/** Marker on a field label whose click listener is already bound (one listener per label across re-mounts). */
+export const LABEL_BOUND_ATTRIBUTE = 'data-nowo-tag-input-label-bound';
+
 let bundleLogger: BundleLogger | null = null;
 
 /**
@@ -131,7 +134,103 @@ export function buildSettings(input: TagifyInput): TagifySettings {
     settings.placeholder = placeholder;
   }
 
+  // Tagify escapes the placeholder itself. The accessible name is never passed to Tagify (its input template
+  // interpolates `a11y.inputAriaLabel` unescaped): applyAccessibleName sets it as an attribute after the build.
+
   return settings;
+}
+
+/**
+ * Finds the visible label of a field: the element named by `data-nowo-tag-input-labelledby-value`, else
+ * `label[for=<id>]` (given an id when it has none).
+ *
+ * @param input - Native field Tagify wraps.
+ */
+export function findLabel(input: TagifyInput): HTMLElement | null {
+  const labelId = input.dataset.nowoTagInputLabelledbyValue;
+  if (labelId !== undefined && labelId !== '') {
+    const byId = document.getElementById(labelId);
+    if (byId !== null) {
+      return byId;
+    }
+  }
+
+  if (input.id === '') {
+    return null;
+  }
+
+  const byFor = Array.from(document.querySelectorAll<HTMLLabelElement>('label[for]')).find(
+    (label) => label.htmlFor === input.id,
+  );
+  if (byFor === undefined) {
+    return null;
+  }
+  if (byFor.id === '') {
+    byFor.id = `${input.id}_label`;
+  }
+
+  return byFor;
+}
+
+/**
+ * Binds one click listener per label: the default action would focus the hidden native field, so it is prevented
+ * and the visible Tagify input named by the label (`aria-labelledby`) is focused instead. The input is looked up
+ * at click time, so a re-mounted field reuses the listener.
+ *
+ * @param label - Field label.
+ */
+export function bindLabelFocus(label: HTMLElement): void {
+  if (label.hasAttribute(LABEL_BOUND_ATTRIBUTE)) {
+    return;
+  }
+  label.setAttribute(LABEL_BOUND_ATTRIBUTE, '1');
+  label.addEventListener('click', (event) => {
+    const visible = Array.from(document.querySelectorAll<HTMLElement>('.tagify__input')).find(
+      (element) => element.getAttribute('aria-labelledby') === label.id,
+    );
+    if (visible === undefined) {
+      return;
+    }
+    event.preventDefault();
+    visible.focus();
+  });
+}
+
+/**
+ * Names the visible (contenteditable) Tagify input: an explicit label (`data-nowo-tag-input-aria-label-value`) is
+ * set as the `aria-label` attribute (never through Tagify's unescaped template). Otherwise `aria-labelledby` points
+ * at the field label, because `for` cannot target a contenteditable element; fallbacks are the native field's
+ * aria-label, then the bundled text. `false` sets no data attribute, which keeps Tagify's default.
+ *
+ * @param input - Native field Tagify wraps.
+ * @param visible - Tagify's visible input (`.tagify__input`).
+ */
+export function applyAccessibleName(input: TagifyInput, visible: HTMLElement): void {
+  const dataset = input.dataset;
+  const explicit = dataset.nowoTagInputAriaLabelValue;
+  if (explicit !== undefined && explicit !== '') {
+    visible.setAttribute('aria-label', explicit);
+
+    return;
+  }
+  if (dataset.nowoTagInputLabelledbyValue === undefined && dataset.nowoTagInputDefaultAriaLabelValue === undefined) {
+    return;
+  }
+
+  const label = findLabel(input);
+  if (label !== null) {
+    visible.setAttribute('aria-labelledby', label.id);
+    bindLabelFocus(label);
+
+    return;
+  }
+
+  const own = input.getAttribute('aria-label');
+  if (own !== null && own !== '') {
+    visible.setAttribute('aria-label', own);
+  } else if (dataset.nowoTagInputDefaultAriaLabelValue !== undefined && dataset.nowoTagInputDefaultAriaLabelValue !== '') {
+    visible.setAttribute('aria-label', dataset.nowoTagInputDefaultAriaLabelValue);
+  }
 }
 
 /**
@@ -144,7 +243,8 @@ export function initTagInput(input: TagifyInput): void {
 
   const settings = buildSettings(input);
   // Tagify mutates the input in place; the instance is owned by the host element.
-  new Tagify(input, settings);
+  const tagify = new Tagify(input, settings);
+  applyAccessibleName(input, tagify.DOM.input);
   input.dataset.nowoTagInputInitialized = '1';
 }
 

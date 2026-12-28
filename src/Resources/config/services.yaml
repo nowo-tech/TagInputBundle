@@ -15,5 +15,6 @@ services:
       $defaultDropdownEnabled: '%nowo_tag_input.dropdown_enabled%'
       $defaultPlaceholder: '%nowo_tag_input.placeholder%'
       $translator: '@?translator'
+      $defaultInputAriaLabel: '%nowo_tag_input.input_aria_label%'
     tags:
       - { name: form.type }

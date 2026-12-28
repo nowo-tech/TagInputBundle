@@ -138,6 +138,10 @@ final class TagTypeTest extends TestCase
         $type->buildView($view, $form, $options);
 
         self::assertSame('["alpha","beta"]', $view->vars['value']);
+        // Neither input_aria_label nor a view id: no label link, only the bundled fallback name.
+        self::assertArrayNotHasKey('data-nowo-tag-input-labelledby-value', $view->vars['attr']);
+        self::assertArrayNotHasKey('label_attr', $view->vars);
+        self::assertSame('Tags', $view->vars['attr']['data-nowo-tag-input-default-aria-label-value']);
     }
 
     public function testValueFormatStringOptionFromString(): void
@@ -365,6 +369,86 @@ final class TagTypeTest extends TestCase
 
         $view = $factory->create(TagType::class)->createView();
         self::assertSame('', $view->vars['attr']['data-nowo-tag-input-placeholder-value']);
+    }
+
+    public function testInputAriaLabelStringIsTranslatedInTheFieldDomain(): void
+    {
+        $translator = $this->createTranslator(['app' => ['form.tags.aria' => 'Skills list']]);
+        $factory    = Forms::createFormFactoryBuilder()->addType(new TagType(translator: $translator))->getFormFactory();
+
+        $view = $factory->create(TagType::class, null, ['input_aria_label' => 'form.tags.aria', 'translation_domain' => 'app'])->createView();
+
+        self::assertSame('Skills list', $view->vars['attr']['data-nowo-tag-input-aria-label-value']);
+        self::assertArrayNotHasKey('data-nowo-tag-input-labelledby-value', $view->vars['attr']);
+        self::assertArrayNotHasKey('id', $view->vars['label_attr'] ?? []);
+    }
+
+    public function testInputAriaLabelStringIsKeptWithoutTranslatorOrDomain(): void
+    {
+        $plain = Forms::createFormFactoryBuilder()->addType(new TagType())->getFormFactory();
+        $view  = $plain->create(TagType::class, null, ['input_aria_label' => 'Skills'])->createView();
+        self::assertSame('Skills', $view->vars['attr']['data-nowo-tag-input-aria-label-value']);
+
+        $translator = $this->createTranslator(['NowoTagInputBundle' => ['Skills' => 'translated']]);
+        $factory    = Forms::createFormFactoryBuilder()->addType(new TagType(translator: $translator))->getFormFactory();
+        $view       = $factory->create(TagType::class, null, ['input_aria_label' => 'Skills', 'translation_domain' => false])->createView();
+        self::assertSame('Skills', $view->vars['attr']['data-nowo-tag-input-aria-label-value']);
+    }
+
+    public function testNullInputAriaLabelLinksTheFieldLabel(): void
+    {
+        $translator = $this->createTranslator(['NowoTagInputBundle' => ['tag.input_aria_label' => 'Etiquetas']]);
+        $factory    = Forms::createFormFactoryBuilder()->addType(new TagType(translator: $translator))->getFormFactory();
+
+        $view = $factory->createNamed('skills', TagType::class)->createView();
+
+        self::assertSame('skills_label', $view->vars['label_attr']['id']);
+        self::assertSame('skills_label', $view->vars['attr']['data-nowo-tag-input-labelledby-value']);
+        self::assertSame('Etiquetas', $view->vars['attr']['data-nowo-tag-input-default-aria-label-value']);
+        self::assertArrayNotHasKey('data-nowo-tag-input-aria-label-value', $view->vars['attr']);
+    }
+
+    public function testNullInputAriaLabelKeepsAnExistingLabelIdAndFallsBackToLiteralTagsWithoutTranslator(): void
+    {
+        $factory = Forms::createFormFactoryBuilder()->addType(new TagType())->getFormFactory();
+
+        $view = $factory->createNamed('skills', TagType::class, null, ['label_attr' => ['id' => 'my-label', 'class' => 'x']])->createView();
+
+        self::assertSame('my-label', $view->vars['label_attr']['id']);
+        self::assertSame('x', $view->vars['label_attr']['class']);
+        self::assertSame('my-label', $view->vars['attr']['data-nowo-tag-input-labelledby-value']);
+        self::assertSame('Tags', $view->vars['attr']['data-nowo-tag-input-default-aria-label-value']);
+    }
+
+    public function testEmptyInputAriaLabelBehavesLikeNull(): void
+    {
+        $factory = Forms::createFormFactoryBuilder()->addType(new TagType())->getFormFactory();
+
+        $view = $factory->createNamed('skills', TagType::class, null, ['input_aria_label' => ''])->createView();
+
+        self::assertSame('skills_label', $view->vars['attr']['data-nowo-tag-input-labelledby-value']);
+    }
+
+    public function testFalseInputAriaLabelKeepsTagifyDefault(): void
+    {
+        $factory = Forms::createFormFactoryBuilder()->addType(new TagType())->getFormFactory();
+
+        $view = $factory->createNamed('skills', TagType::class, null, ['input_aria_label' => false])->createView();
+
+        foreach (['aria-label', 'labelledby', 'default-aria-label'] as $name) {
+            self::assertArrayNotHasKey('data-nowo-tag-input-' . $name . '-value', $view->vars['attr']);
+        }
+        self::assertArrayNotHasKey('id', $view->vars['label_attr'] ?? []);
+    }
+
+    public function testBundleDefaultInputAriaLabelIsUsedAndTrueIsRejected(): void
+    {
+        $factory = Forms::createFormFactoryBuilder()->addType(new TagType(defaultInputAriaLabel: false))->getFormFactory();
+        $view    = $factory->createNamed('skills', TagType::class)->createView();
+        self::assertArrayNotHasKey('data-nowo-tag-input-labelledby-value', $view->vars['attr']);
+
+        $this->expectException(InvalidOptionsException::class);
+        $factory->create(TagType::class, null, ['input_aria_label' => true]);
     }
 
     /**

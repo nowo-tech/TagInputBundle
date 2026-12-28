@@ -36,6 +36,7 @@ final class NowoTagInputExtensionTest extends TestCase
             'max_tags'         => 5,
             'dropdown_enabled' => false,
             'placeholder'      => 'Add tags',
+            'input_aria_label' => false,
             'form_theme'       => 'bootstrap_5_layout.html.twig',
         ]], $container);
 
@@ -47,6 +48,7 @@ final class NowoTagInputExtensionTest extends TestCase
         self::assertSame(5, $container->getParameter('nowo_tag_input.max_tags'));
         self::assertFalse($container->getParameter('nowo_tag_input.dropdown_enabled'));
         self::assertSame('Add tags', $container->getParameter('nowo_tag_input.placeholder'));
+        self::assertFalse($container->getParameter('nowo_tag_input.input_aria_label'));
         self::assertSame('bootstrap_5_layout.html.twig', $container->getParameter('nowo_tag_input.form_theme'));
     }
 

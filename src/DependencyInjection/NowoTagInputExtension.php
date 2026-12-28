@@ -41,6 +41,7 @@ final class NowoTagInputExtension extends Extension implements PrependExtensionI
         $container->setParameter(Configuration::ALIAS . '.max_tags', $config['max_tags']);
         $container->setParameter(Configuration::ALIAS . '.dropdown_enabled', $config['dropdown_enabled']);
         $container->setParameter(Configuration::ALIAS . '.placeholder', $config['placeholder']);
+        $container->setParameter(Configuration::ALIAS . '.input_aria_label', $config['input_aria_label']);
         $container->setParameter(Configuration::ALIAS . '.form_theme', $config['form_theme']);
     }
 

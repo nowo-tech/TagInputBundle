@@ -34,6 +34,7 @@ final class ConfigurationTest extends TestCase
         self::assertSame(50, $config['max_tags']);
         self::assertTrue($config['dropdown_enabled']);
         self::assertSame('tag.placeholder', $config['placeholder']);
+        self::assertNull($config['input_aria_label']);
         self::assertSame('form_div_layout.html.twig', $config['form_theme']);
     }
 
@@ -49,6 +50,7 @@ final class ConfigurationTest extends TestCase
             'max_tags'         => 5,
             'dropdown_enabled' => false,
             'placeholder'      => 'Add tags',
+            'input_aria_label' => 'Skills',
             'form_theme'       => 'bootstrap_5_layout.html.twig',
         ]]);
 
@@ -60,6 +62,7 @@ final class ConfigurationTest extends TestCase
         self::assertSame(5, $config['max_tags']);
         self::assertFalse($config['dropdown_enabled']);
         self::assertSame('Add tags', $config['placeholder']);
+        self::assertSame('Skills', $config['input_aria_label']);
         self::assertSame('bootstrap_5_layout.html.twig', $config['form_theme']);
     }
 
@@ -81,6 +84,16 @@ final class ConfigurationTest extends TestCase
 
         self::assertSame('^a/b$', $processor->processConfiguration(new Configuration(), [['pattern' => '^a/b$']])['pattern']);
         self::assertSame('', $processor->processConfiguration(new Configuration(), [['pattern' => '']])['pattern']);
+    }
+
+    public function testInputAriaLabelAcceptsFalseAndRejectsOtherTypes(): void
+    {
+        $processor = new Processor();
+
+        self::assertFalse($processor->processConfiguration(new Configuration(), [['input_aria_label' => false]])['input_aria_label']);
+
+        $this->expectException(InvalidConfigurationException::class);
+        $processor->processConfiguration(new Configuration(), [['input_aria_label' => 42]]);
     }
 
     public function testUnknownFormThemeIsRejected(): void

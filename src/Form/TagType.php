@@ -30,6 +30,11 @@ final class TagType extends AbstractType
     /** Translation key of the bundled placeholder (domain `NowoTagInputBundle`); default of `nowo_tag_input.placeholder`. */
     public const DEFAULT_PLACEHOLDER_KEY = 'tag.placeholder';
 
+    /** Translation key (bundle domain) of the bundled accessible name used when the field has neither label nor aria-label. */
+    public const DEFAULT_INPUT_ARIA_LABEL_KEY = 'tag.input_aria_label';
+
+    private const BUNDLE_DOMAIN = 'NowoTagInputBundle';
+
     /**
      * @param list<string> $defaultWhitelist
      */
@@ -43,6 +48,7 @@ final class TagType extends AbstractType
         private readonly bool $defaultDropdownEnabled = true,
         private readonly string $defaultPlaceholder = '',
         private readonly ?TranslatorInterface $translator = null,
+        private readonly string|false|null $defaultInputAriaLabel = null,
     ) {
     }
 
@@ -90,6 +96,8 @@ final class TagType extends AbstractType
             ? $options['placeholder']
             : $placeholder;
 
+        $this->buildAccessibleName($view, $options);
+
         if (!isset($view->vars['value']) || !is_string($view->vars['value'])) {
             $modelData = $form->getData();
             if (is_array($modelData) && $modelData !== []) {
@@ -99,6 +107,54 @@ final class TagType extends AbstractType
                 $view->vars['value'] = json_encode(array_values(array_filter($tags, static fn (string $tag): bool => $tag !== '')), JSON_THROW_ON_ERROR);
             }
         }
+    }
+
+    /**
+     * Accessible name of the visible Tagify input: a string option becomes its `aria-label` (set by the frontend as an
+     * attribute, never through Tagify's template); null links the field label (`aria-labelledby`, set by the frontend)
+     * with a bundled fallback; false keeps Tagify's default.
+     *
+     * @param array<string, mixed> $options
+     */
+    private function buildAccessibleName(FormView $view, array $options): void
+    {
+        $ariaLabel = $options['input_aria_label'] ?? null;
+        if ($ariaLabel === false) {
+            return;
+        }
+
+        $domain = $view->vars['translation_domain'] ?? null;
+        if (is_string($ariaLabel) && $ariaLabel !== '') {
+            $view->vars['attr']['data-nowo-tag-input-aria-label-value'] = $this->translateMessage($ariaLabel, is_string($domain) ? $domain : null, $domain === false);
+
+            return;
+        }
+
+        $labelAttr = is_array($view->vars['label_attr'] ?? null) ? $view->vars['label_attr'] : [];
+        $labelId   = is_string($labelAttr['id'] ?? null) && $labelAttr['id'] !== '' ? $labelAttr['id'] : null;
+        $fieldId   = $view->vars['id'] ?? null;
+        if ($labelId === null && is_string($fieldId) && $fieldId !== '') {
+            $labelId = $fieldId . '_label';
+        }
+
+        if ($labelId !== null) {
+            $labelAttr['id']                                            = $labelId;
+            $view->vars['label_attr']                                   = $labelAttr;
+            $view->vars['attr']['data-nowo-tag-input-labelledby-value'] = $labelId;
+        }
+
+        $view->vars['attr']['data-nowo-tag-input-default-aria-label-value'] = $this->translator instanceof TranslatorInterface
+            ? $this->translator->trans(self::DEFAULT_INPUT_ARIA_LABEL_KEY, [], self::BUNDLE_DOMAIN)
+            : 'Tags';
+    }
+
+    private function translateMessage(string $message, ?string $domain, bool $domainDisabled): string
+    {
+        if ($domainDisabled || !$this->translator instanceof TranslatorInterface) {
+            return $message;
+        }
+
+        return $this->translator->trans($message, [], $domain);
     }
 
     /**
@@ -137,6 +193,7 @@ final class TagType extends AbstractType
             'max_tags'           => $this->defaultMaxTags,
             'dropdown_enabled'   => $this->defaultDropdownEnabled,
             'placeholder'        => $this->defaultPlaceholder,
+            'input_aria_label'   => $this->defaultInputAriaLabel,
             'container_class'    => 'nowo-tag-input',
             'input_class'        => 'nowo-tag-input__field',
             'empty_data'         => [],
@@ -153,6 +210,8 @@ final class TagType extends AbstractType
         $resolver->setAllowedTypes('max_tags', ['null', 'int']);
         $resolver->setAllowedTypes('dropdown_enabled', ['bool']);
         $resolver->setAllowedTypes('placeholder', ['string']);
+        $resolver->setAllowedTypes('input_aria_label', ['null', 'bool', 'string']);
+        $resolver->setAllowedValues('input_aria_label', static fn (mixed $value): bool => $value !== true);
         $resolver->setAllowedTypes('container_class', ['string']);
         $resolver->setAllowedTypes('input_class', ['string']);
 

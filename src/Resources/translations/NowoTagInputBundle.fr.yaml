@@ -1,2 +1,3 @@
 tag:
   placeholder: Ajoutez des tags et appuyez sur Entrée
+  input_aria_label: Étiquettes

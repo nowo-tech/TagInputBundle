@@ -36,6 +36,29 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+### Added
+
+- `TagType` option `input_aria_label` (`string|false|null`, default `null`) and the bundle default `nowo_tag_input.input_aria_label`
+  give the visible Tagify input an accessible name. A string is translated in the field domain and set as the
+  `aria-label` attribute of the visible input after Tagify is built (`data-nowo-tag-input-aria-label-value`; it is not
+  passed to Tagify's input template). `null` links the field label with `aria-labelledby`
+  (`label_attr.id` defaults to `<id>_label`, `data-nowo-tag-input-labelledby-value`), falling back to the native input's
+  `aria-label`, then to the new translation `tag.input_aria_label` (en, es, de, fr, it, nl, pt). `false` keeps Tagify's default.
+- A click on the field `<label>` focuses the visible Tagify input (`for` cannot target a contenteditable element):
+  the label's default action, which would focus the hidden native field, is prevented. One listener per label, also
+  when the field is mounted again.
+
+### Changed
+
+- The default accessible name of the Tagify input is now the field label instead of Tagify's English "Tags input field"
+  (accessibility fix). Markup only gains an `id` on the label and data attributes. Opt out with `input_aria_label: false`.
+
+### Development
+
+- Dev dependencies: TypeScript 7 (`^7.1.2`), vite `^8.4.4`, `@types/node` `^26.6.12`; `igor-php/igor-php` constraint
+  allows `^0.13.0`; rector, phpstan group and `nowo-tech/phpstan-frankenphp` updates; `composer.lock` and
+  `pnpm-lock.yaml` refreshed (Symfony patch releases, league/commonmark and twig/twig security fixes). No runtime change.
+
 ### Documentation
 
 - REQ-RUNTIME-004: new "Runtime settings" section in docs/CONFIGURATION.md. None of the settings is DB-capable (they
