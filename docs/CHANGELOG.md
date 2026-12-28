@@ -7,6 +7,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ## Table of contents
 
 - [[Unreleased]](#unreleased)
+- [[1.7.0] - 2026-12-28](#170---2026-12-28)
 - [[1.6.2] - 2026-12-13](#162---2026-12-13)
 - [[1.6.1] - 2026-11-26](#161---2026-11-26)
 - [[1.6.0] - 2026-11-23](#160---2026-11-23)
@@ -35,6 +36,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - [[1.0.0] - 2026-07-05](#100---2026-07-05)
 
 ## [Unreleased]
+
+## [1.7.0] - 2026-12-28
 
 ### Added
 
@@ -65,6 +68,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   are `TagType` option defaults; the input rules `max_tags`, `pattern`, `whitelist` and `duplicates` are fail-closed
   security controls, the rest is model mapping, presentation or theme wiring), so the bundle has no settings port and
   no `runtime_settings` option. No code change.
+
+[1.7.0]: https://github.com/nowo-tech/TagInputBundle/releases/tag/v1.7.0
 
 ## [1.6.2] - 2026-12-13
 
@@ -437,7 +442,7 @@ First public release of **TagInputBundle** on [GitHub](https://github.com/nowo-t
 - CI (PHPUnit, PHP-CS-Fixer, PHPStan, Rector dry-run, coverage), release workflows, Dependabot (Composer, GitHub Actions, npm), and Scrutinizer integration.
 - Alignment with Nowo bundle standards (`REQ-*` traceability, Makefile `release-check`, Engram MCP).
 
-[Unreleased]: https://github.com/nowo-tech/TagInputBundle/compare/v1.6.2...HEAD
+[Unreleased]: https://github.com/nowo-tech/TagInputBundle/compare/v1.7.0...HEAD
 [1.0.6]: https://github.com/nowo-tech/TagInputBundle/compare/v1.0.5...v1.0.6
 [1.0.5]: https://github.com/nowo-tech/TagInputBundle/compare/v1.0.4...v1.0.5
 [1.0.4]: https://github.com/nowo-tech/TagInputBundle/releases/tag/v1.0.4

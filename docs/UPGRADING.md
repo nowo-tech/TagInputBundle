@@ -23,6 +23,7 @@
 - [1.0.0 (2026-07-05)](#100-2026-07-05)
 - [Breaking changes](#breaking-changes)
 - [Unreleased](#unreleased)
+- [To 1.7.0](#to-170)
 - [To 1.6.2](#to-162)
 - [To 1.6.1](#to-161)
 - [To 1.6.0](#to-160)
@@ -245,6 +246,14 @@ When a future release introduces BC breaks, this file will include:
 - migration steps
 
 ## Unreleased
+
+## To 1.7.0
+
+From **1.6.2**:
+
+```bash
+composer update nowo-tech/tag-input-bundle
+```
 
 The visible Tagify input is now named by the field label (`aria-labelledby`) instead of Tagify's English default
 "Tags input field". The label gets `id="<field id>_label"` unless `label_attr.id` is set. To keep the previous behaviour
