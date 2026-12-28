@@ -27,10 +27,10 @@ export type TagifySettings = {
     highlightFirst: boolean;
   };
   placeholder?: string;
-  a11y?: {
-    inputAriaLabel: string;
-  };
 };
+
+/** Marker on a field label whose click listener is already bound (one listener per label across re-mounts). */
+export const LABEL_BOUND_ATTRIBUTE = 'data-nowo-tag-input-label-bound';
 
 let bundleLogger: BundleLogger | null = null;
 
@@ -134,11 +134,8 @@ export function buildSettings(input: TagifyInput): TagifySettings {
     settings.placeholder = placeholder;
   }
 
-  // An explicit aria label (already translated server-side) replaces Tagify's English default.
-  const ariaLabel = dataset.nowoTagInputAriaLabelValue;
-  if (ariaLabel !== undefined && ariaLabel !== '') {
-    settings.a11y = { inputAriaLabel: ariaLabel };
-  }
+  // Tagify escapes the placeholder itself. The accessible name is never passed to Tagify (its input template
+  // interpolates `a11y.inputAriaLabel` unescaped): applyAccessibleName sets it as an attribute after the build.
 
   return settings;
 }
@@ -176,17 +173,44 @@ export function findLabel(input: TagifyInput): HTMLElement | null {
 }
 
 /**
- * Names the visible (contenteditable) Tagify input: `for` cannot target a contenteditable element, so
- * `aria-labelledby` points at the label. Falls back to the native field's aria-label, then to the bundled text.
- * An explicit label (`data-nowo-tag-input-aria-label-value`) is handled by Tagify itself; `false` sets neither
- * data attribute, which keeps Tagify's default.
+ * Binds one click listener per label: the default action would focus the hidden native field, so it is prevented
+ * and the visible Tagify input named by the label (`aria-labelledby`) is focused instead. The input is looked up
+ * at click time, so a re-mounted field reuses the listener.
+ *
+ * @param label - Field label.
+ */
+export function bindLabelFocus(label: HTMLElement): void {
+  if (label.hasAttribute(LABEL_BOUND_ATTRIBUTE)) {
+    return;
+  }
+  label.setAttribute(LABEL_BOUND_ATTRIBUTE, '1');
+  label.addEventListener('click', (event) => {
+    const visible = Array.from(document.querySelectorAll<HTMLElement>('.tagify__input')).find(
+      (element) => element.getAttribute('aria-labelledby') === label.id,
+    );
+    if (visible === undefined) {
+      return;
+    }
+    event.preventDefault();
+    visible.focus();
+  });
+}
+
+/**
+ * Names the visible (contenteditable) Tagify input: an explicit label (`data-nowo-tag-input-aria-label-value`) is
+ * set as the `aria-label` attribute (never through Tagify's unescaped template). Otherwise `aria-labelledby` points
+ * at the field label, because `for` cannot target a contenteditable element; fallbacks are the native field's
+ * aria-label, then the bundled text. `false` sets no data attribute, which keeps Tagify's default.
  *
  * @param input - Native field Tagify wraps.
  * @param visible - Tagify's visible input (`.tagify__input`).
  */
 export function applyAccessibleName(input: TagifyInput, visible: HTMLElement): void {
   const dataset = input.dataset;
-  if (dataset.nowoTagInputAriaLabelValue !== undefined && dataset.nowoTagInputAriaLabelValue !== '') {
+  const explicit = dataset.nowoTagInputAriaLabelValue;
+  if (explicit !== undefined && explicit !== '') {
+    visible.setAttribute('aria-label', explicit);
+
     return;
   }
   if (dataset.nowoTagInputLabelledbyValue === undefined && dataset.nowoTagInputDefaultAriaLabelValue === undefined) {
@@ -196,8 +220,7 @@ export function applyAccessibleName(input: TagifyInput, visible: HTMLElement): v
   const label = findLabel(input);
   if (label !== null) {
     visible.setAttribute('aria-labelledby', label.id);
-    // A click on the label focuses the visible input (the native field is hidden, so `for` does nothing).
-    label.addEventListener('click', () => visible.focus());
+    bindLabelFocus(label);
 
     return;
   }
